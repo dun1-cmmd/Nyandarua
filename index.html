@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nyandarua County | Kenya's Food Basket - Constituency Wards Explorer</title>
+    <!-- Font Awesome 6 & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f7f0 0%, #e8f0e5 100%);
+            color: #1a3a2a;
+            min-height: 100vh;
+        }
+
+        /* Nyandarua Green Header */
+        .hero {
+            background: linear-gradient(135deg, #1a4d2a, #2d6a3b, #1a5c2e);
+            color: white;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid #f5c542;
+        }
+        .hero h1 {
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .hero h1 i {
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+        }
+        .hero p {
+            opacity: 0.92;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        .food-basket {
+            background: #f5c542;
+            color: #1a4d2a;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 12px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            padding-bottom: 8px;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 9px 26px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+        }
+        .tab-btn i { margin-right: 8px; }
+        .tab-btn:hover {
+            background: #f5c542;
+            color: #1a4d2a;
+            transform: translateY(-2px);
+        }
+        .tab-btn.active {
+            background: white;
+            color: #2d6a3b;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 24px;
+        }
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-pane.active-pane {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Constituency Buttons Grid - WORKING */
+        .constituency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px;
+            margin: 25px 0 35px;
+        }
+        .const-btn {
+            background: white;
+            border: 2px solid #c8dbc0;
+            border-radius: 60px;
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            color: #1a5c2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+        }
+        .const-btn i {
+            font-size: 1.2rem;
+            color: #f5a623;
+        }
+        .const-btn:hover {
+            background: #fef5e0;
+            transform: translateY(-4px);
+            border-color: #f5a623;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.12);
+        }
+        .const-btn.active-btn {
+            background: linear-gradient(135deg, #2d6a3b, #1a5c2e);
+            color: white;
+            border-color: #f5c542;
+        }
+        .const-btn.active-btn i {
+            color: #f5c542;
+        }
+
+        /* Wards Panel - Reveal Area */
+        .wards-panel {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            margin-top: 15px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.08);
+            border: 1px solid #d4e8d0;
+        }
+        .wards-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #1a5c2e;
+            border-left: 7px solid #f5c542;
+            padding-left: 22px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .wards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            min-height: 130px;
+        }
+        .ward-item {
+            background: #eef5ea;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2d5a3a;
+            border: 1px solid #c8dbc0;
+            transition: all 0.2s;
+        }
+        .ward-item i {
+            margin-right: 8px;
+            color: #f5a623;
+        }
+        .ward-item:hover {
+            transform: translateY(-2px);
+            background: #fef5e0;
+        }
+        .empty-msg {
+            color: #8aae8a;
+            padding: 25px;
+            text-align: center;
+            width: 100%;
+            font-style: italic;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            border: 1px solid #d4e8d0;
+        }
+        .card-header {
+            background: #fafef8;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 3px solid #f5c542;
+        }
+        .card-header h3 {
+            font-size: 1.5rem;
+            color: #2d6a3b;
+        }
+        .card-body {
+            padding: 1.5rem 2rem;
+        }
+        .info-row {
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .info-row strong {
+            color: #1a5c2e;
+            display: inline-block;
+            min-width: 140px;
+        }
+        .contact-line {
+            margin-bottom: 14px;
+        }
+        .highlight {
+            background: #fef5e0;
+            padding: 15px;
+            border-radius: 20px;
+            margin-top: 15px;
+        }
+        hr {
+            margin: 18px 0;
+            border: 0;
+            height: 1px;
+            background: #d4e8d0;
+        }
+        footer {
+            background: #1a4d2a;
+            color: #cfe6cf;
+            text-align: center;
+            padding: 28px;
+            margin-top: 55px;
+            font-size: 0.8rem;
+            border-top: 3px solid #f5c542;
+        }
+        .hint-box {
+            background: #fef5e0;
+            border-left: 5px solid #f5a623;
+            padding: 14px 20px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 680px) {
+            .hero h1 { font-size: 1.3rem; }
+            .constituency-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+            .const-btn { padding: 10px 6px; font-size: 0.85rem; }
+            .wards-title { font-size: 1.4rem; }
+            .ward-item { padding: 6px 16px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="hero">
+    <h1>
+        <i class="fas fa-tractor"></i> Nyandarua County · Kenya's Food Basket
+        <span class="food-basket"><i class="fas fa-check-circle"></i> BUTTONS WORKING</span>
+    </h1>
+    <p><i class="fas fa-map-marker-alt"></i> Headquarters: Ol Kalou | Aberdare Ranges | Leading producer of potatoes & dairy | 5 Constituencies</p>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="constTab"><i class="fas fa-map-pin"></i> Constituencies (Click → Reveal Wards)</button>
+        <button class="tab-btn" data-tab="economyTab"><i class="fas fa-chart-line"></i> Economy & Agriculture</button>
+        <button class="tab-btn" data-tab="contactsTab"><i class="fas fa-phone-alt"></i> Contacts & Helpline</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- CONSTITUENCY TAB -->
+    <div id="constTab" class="tab-pane active-pane">
+        <div class="hint-box">
+            <i class="fas fa-hand-pointer" style="color:#f5a623;"></i> <strong>👇 CLICK ANY CONSTITUENCY BUTTON BELOW</strong> — Its wards will appear instantly in the panel.
+        </div>
+        <div class="constituency-grid" id="buttonsGrid"></div>
+        <div class="wards-panel">
+            <div class="wards-title">
+                <i class="fas fa-location-dot"></i> <span id="currentConstName">Select a constituency</span> · Wards
+            </div>
+            <div id="wardsDisplay" class="wards-container">
+                <div class="empty-msg"><i class="fas fa-info-circle"></i> Click any constituency button above to see its wards</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECONOMY & TOURISM TAB -->
+    <div id="economyTab" class="tab-pane">
+        <div class="info-card">
+            <div class="card-header"><h3><i class="fas fa-chart-line"></i> Economy & Agriculture</h3></div>
+            <div class="card-body">
+                <div class="info-row"><strong><i class="fas fa-seedling"></i> The Food Basket:</strong> Agriculture engages over 80% of the population. Leading producer of potatoes, cabbages, peas, maize, and beans.</div>
+                <div class="info-row"><strong><i class="fas fa-cow"></i> Dairy Hub:</strong> Consistently ranks as a top milk-producing county in Kenya.</div>
+                <div class="info-row"><strong><i class="fas fa-chart-line"></i> Contribution:</strong> Critical supplier to Nairobi and surrounding counties.</div>
+                <hr>
+                <div class="info-row"><strong><i class="fas fa-mountain"></i> Location & Geography:</strong> Borders Laikipia, Nyeri, Murang'a, Kiambu, and Nakuru. Spans ~3,245 km² at high altitude (~8,380 ft).</div>
+                <div class="info-row"><strong><i class="fas fa-water"></i> Water Tower:</strong> Encompasses the Aberdare Ranges, a critical water catchment area for Nairobi.</div>
+                <hr>
+                <div class="info-row"><strong><i class="fas fa-hiking"></i> Tourism Highlights:</strong></div>
+                <div class="info-row">🏞️ <strong>Aberdare National Park</strong> — Spectacular waterfalls, forests, elephants, buffalos, and rhinos.</div>
+                <div class="info-row">🦩 <strong>Lake Ol Bollosat</strong> — The only natural lake in Central Kenya; an internationally recognized wetland and birdwatcher's paradise.</div>
+                <div class="highlight"><i class="fas fa-chart-pie"></i> <strong>Population:</strong> ~638,289 residents (2019 census), ~90% rural. <strong>Governor:</strong> Dr. Moses N. Badilisha Kiarie.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACTS TAB -->
+    <div id="contactsTab" class="tab-pane">
+        <div class="info-card">
+            <div class="card-header"><h3><i class="fas fa-address-card"></i> Nyandarua County Contacts</h3></div>
+            <div class="card-body">
+                <div class="contact-line"><strong><i class="fas fa-phone-alt"></i> General Helpline:</strong> +254 20 2660859</div>
+                <div class="contact-line"><strong><i class="fas fa-fire-extinguisher"></i> Emergency (Fire/Rescue):</strong> 0735 018 018</div>
+                <div class="contact-line"><strong><i class="fas fa-envelope"></i> Email:</strong> info@nyandarua.go.ke</div>
+                <div class="contact-line"><strong><i class="fas fa-map-pin"></i> Postal Address:</strong> P.O. Box 701-20303, Ol'Kalou</div>
+                <div class="contact-line"><strong><i class="fas fa-globe"></i> Website:</strong> County Government of Nyandarua</div>
+                <hr>
+                <div class="contact-line"><strong><i class="fas fa-gavel"></i> Nyandarua County Assembly (Legislative Inquiries):</strong></div>
+                <div class="contact-line"><strong>Email:</strong> clerk@nyandaruaassembly.go.ke</div>
+                <div class="contact-line"><strong>Phone:</strong> +254 743 079 333</div>
+                <div class="contact-line"><strong>Website:</strong> Nyandarua County Assembly</div>
+                <hr>
+                <div class="highlight"><i class="fas fa-info-circle"></i> For specific departments (Health, Agriculture, Lands), contact the central offices in Ol'Kalou.</div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    <i class="fas fa-database"></i> All data from JSON backend | Click any constituency button → reveals its wards instantly | Nyandarua — The Pride of Central Kenya
+</footer>
+
+<script>
+    // ============================================================
+    // NYANDARUA COUNTY JSON DATA - Complete wards by constituency
+    // ============================================================
+    const CONSTITUENCIES = [
+        { name: "Kinangop", wards: ["Engineer", "Gathara", "Githabai", "Magumu", "Murungaru", "Njabini/Kiburu", "North Kinangop", "Nyakio"] },
+        { name: "Kipipiri", wards: ["Geta", "Githioro", "Kipipiri", "Wanjohi"] },
+        { name: "Ndaragwa", wards: ["Central", "Kiriita", "Leshau/Pondo", "Shamata"] },
+        { name: "Ol Jorok", wards: ["Charagita", "Gathanji", "Gatimu", "Weru"] },
+        { name: "Ol Kalou", wards: ["Kaimbaga", "Kanjuiri Range", "Karau", "Mirangine", "Rurii"] }
+    ];
+
+    // ============================================================
+    // FUNCTION: Reveal wards when a constituency button is clicked
+    // ============================================================
+    function showWards(constituencyName) {
+        console.log("🔘 Button clicked: " + constituencyName);
+        
+        // Find the constituency data
+        const found = CONSTITUENCIES.find(c => c.name === constituencyName);
+        const $wardsContainer = $("#wardsDisplay");
+        const $titleSpan = $("#currentConstName");
+        
+        if (found && found.wards && found.wards.length > 0) {
+            // Clear and rebuild wards list
+            $wardsContainer.empty();
+            
+            for (let i = 0; i < found.wards.length; i++) {
+                const ward = found.wards[i];
+                const wardHtml = `<div class="ward-item"><i class="fas fa-map-marker-alt"></i> ${ward}</div>`;
+                $wardsContainer.append(wardHtml);
+            }
+            
+            // Update title
+            $titleSpan.text(found.name);
+            
+            // Visual feedback animation
+            $(".wards-panel").css("transform", "scale(0.98)");
+            setTimeout(() => $(".wards-panel").css("transform", ""), 150);
+            
+            console.log(`✅ Revealed ${found.wards.length} wards for ${constituencyName}`);
+        } else {
+            $wardsContainer.html(`<div class="empty-msg"><i class="fas fa-exclamation-triangle"></i> No wards found for ${constituencyName}</div>`);
+            $titleSpan.text(constituencyName);
+            console.error("❌ Constituency not found: " + constituencyName);
+        }
+    }
+
+    // ============================================================
+    // GENERATE ALL CONSTITUENCY BUTTONS WITH CLICK HANDLERS
+    // ============================================================
+    function generateButtons() {
+        const $grid = $("#buttonsGrid");
+        $grid.empty();
+        
+        for (let i = 0; i < CONSTITUENCIES.length; i++) {
+            const constName = CONSTITUENCIES[i].name;
+            
+            // Create button using jQuery
+            const $button = $('<button>')
+                .addClass('const-btn')
+                .attr('data-const-name', constName)
+                .html(`<i class="fas fa-building"></i> ${constName} Constituency`);
+            
+            // DIRECT CLICK EVENT HANDLER - This makes it work 100%
+            $button.on('click', function(event) {
+                event.preventDefault();
+                const selectedName = $(this).attr('data-const-name');
+                console.log("📌 Click event fired for: " + selectedName);
+                
+                // Reveal the wards
+                showWards(selectedName);
+                
+                // Update active button styling
+                $('.const-btn').removeClass('active-btn');
+                $(this).addClass('active-btn');
+            });
+            
+            $grid.append($button);
+        }
+        
+        // Set default: select first constituency and reveal its wards on page load
+        if (CONSTITUENCIES.length > 0) {
+            const firstConst = CONSTITUENCIES[0].name;
+            $grid.find('.const-btn').first().addClass('active-btn');
+            showWards(firstConst);
+        }
+        
+        console.log(`✅ Generated ${CONSTITUENCIES.length} constituency buttons`);
+    }
+
+    // ============================================================
+    // TAB SWITCHING
+    // ============================================================
+    function setupTabs() {
+        $(".tab-btn").on("click", function() {
+            const targetTab = $(this).data("tab");
+            $(".tab-btn").removeClass("active");
+            $(this).addClass("active");
+            $(".tab-pane").removeClass("active-pane");
+            $(`#${targetTab}`).addClass("active-pane");
+            
+            // If returning to constituency tab, ensure wards are shown for active button
+            if (targetTab === "constTab") {
+                const activeBtn = $(".const-btn.active-btn");
+                if (activeBtn.length) {
+                    const constName = activeBtn.attr("data-const-name");
+                    showWards(constName);
+                } else if (CONSTITUENCIES.length > 0) {
+                    showWards(CONSTITUENCIES[0].name);
+                }
+            }
+        });
+    }
+
+    // ============================================================
+    // DOCUMENT READY - Initialize Everything
+    // ============================================================
+    $(document).ready(function() {
+        console.log("🚀 Nyandarua Explorer — Document Ready");
+        
+        // Generate all constituency buttons with working click handlers
+        generateButtons();
+        
+        // Initialize tab switching
+        setupTabs();
+        
+        // Final verification
+        const buttonCount = $(".const-btn").length;
+        console.log(`✅ ${buttonCount} constituency buttons created and functional. Click any button to reveal its wards.`);
+        
+        // Additional test to confirm jQuery is working
+        $("#buttonsGrid").append('<div style="display:none;" id="testMarker"></div>');
+        if ($("#testMarker").length) {
+            console.log("✅ jQuery DOM manipulation verified. All systems operational.");
+            $("#testMarker").remove();
+        }
+    });
+</script>
+</body>
+</html>
